@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.voror</groupId>
+  <artifactId>voror-parent</artifactId>
+  <version>1.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+
+  <properties>
+    <java.version>21</java.version>
+    <maven.compiler.source>21</maven.compiler.source>
+    <maven.compiler.target>21</maven.compiler.target>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- Common dependency versions -->
+    <jackson.version>2.18.0</jackson.version>
+    <slf4j.version>2.0.16</slf4j.version>
+    <logback.version>1.5.12</logback.version>
+    <hikaricp.version>6.2.1</hikaricp.version>
+    <mysql.version>8.4.0</mysql.version>
+    <aws.sdk.version>2.28.0</aws.sdk.version>
+    <jsch.version>2.27.0</jsch.version>
+    <bouncycastle.version>1.78.1</bouncycastle.version>
+    <junit.version>5.11.0</junit.version>
+    <mockito.version>5.14.2</mockito.version>
+    <wiremock.version>3.9.1</wiremock.version>
+    <!-- Jakarta EE / Tomcat 11 -->
+    <jakarta.servlet.version>6.0.0</jakarta.servlet.version>
+    <jakarta.annotation.version>2.1.1</jakarta.annotation.version>
+    <jersey.version>3.1.10</jersey.version>
+    <tomcat11.version>11.0.0-M22</tomcat11.version>
+  </properties>
+
+  <!--
+    Copied into D:\VHP\voror from D:\OpenCode\Voror-VHP\new\pom.xml (2026-11-12).
+    Module list reduced to the Voror libraries used by the D:\VHP projects: the Casdoor valve
+    (installed in Tomcat lib) and what it needs. The other modules that used to be listed here
+    (vhp-messaging-*, vhp-transforms, vhp-queuereader, vhp-ui, ...) are the package-renamed rewrite
+    and are not part of this workspace.
+  -->
+  <modules>
+    <module>common</module>
+    <module>EndeavourAuthClient</module>
+    <module>casdoor-tomcat-valve</module>
+  </modules>
+</project>

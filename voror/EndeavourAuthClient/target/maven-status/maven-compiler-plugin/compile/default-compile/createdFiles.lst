@@ -1,0 +1,12 @@
+org\voror\auth\EndeavourSecurityClient$3.class
+org\voror\auth\EndeavourSecurityClient.class
+org\voror\auth\SessionManager.class
+org\voror\auth\TokenResponse.class
+org\voror\auth\AuthException$ErrorCode.class
+org\voror\auth\EndeavourSecurityClient$1.class
+org\voror\auth\AuthConfig.class
+org\voror\auth\EndeavourSecurityClient$2.class
+org\voror\auth\SessionManager$RunnableThrows.class
+org\voror\auth\AuthException.class
+org\voror\auth\UserInfo.class
+org\voror\auth\RetryPolicy.class

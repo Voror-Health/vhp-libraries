@@ -1,0 +1,133 @@
+# Builds the shared libraries and publishes them to GitHub Packages (Maven), so the app repositories
+# can build without the old Endeavour Maven repository. On a v* tag it also creates a GitHub release
+# with the Casdoor valve bundle that every Tomcat needs in $CATALINA_BASE/lib.
+#
+# Repository layout (Voror-Health/vhp-libraries):
+#   endeavour/   copy of D:\VHP\endeavour (JDK 8 reactor: discovery-versions, ConfigManager, ... eds-messaging-core)
+#   voror/       copy of D:\VHP\voror     (JDK 21: voror-parent, common, EndeavourAuthClient, casdoor-tomcat-valve)
+#
+# Versions stay 1.0-SNAPSHOT / 1.x-SNAPSHOT for now (the apps reference them that way), so each run replaces
+# the snapshots. A release WAR bundles its libraries, so a published app release does not change afterwards.
+name: Libraries
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write   # create the release
+  packages: write   # mvn deploy to GitHub Packages
+
+concurrency:
+  group: libraries-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DEPLOY_REPO: github::default::https://maven.pkg.github.com/${{ github.repository }}
+  MVN_ARGS: -B
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      # The Endeavour libraries need JDK 8's bundled JAXB (see AGENTS.md section 2).
+      - name: JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: corretto
+          java-version: '8'
+          cache: maven
+          overwrite-settings: false
+
+      - name: Maven settings
+        run: |
+          mkdir -p ~/.m2
+          cat > ~/.m2/settings.xml <<'EOF'
+          <settings>
+            <!-- The Endeavour poms redefine the central and snapshots repository ids to
+                 maven.endeavourhealth.net, which no longer exists. Send both to Maven Central. -->
+            <mirrors><mirror><id>maven-central</id><mirrorOf>central,snapshots</mirrorOf>
+              <url>https://repo.maven.apache.org/maven2</url></mirror></mirrors>
+            <servers>
+              <server><id>github</id><username>${env.GITHUB_ACTOR}</username><password>${env.GITHUB_TOKEN}</password></server>
+            </servers>
+          </settings>
+          EOF
+
+      # Jars the Endeavour libraries need that are not on Maven Central (they came from the old Endeavour
+      # Artifactory). thirdparty/SHA256SUMS pins them. GitHub Packages refuses to overwrite a release version,
+      # so a jar already published is only installed locally.
+      #   org.openpseudonymiser:cryptolib:0.9.7  (Transforms' PseudoIdBuilder)
+      - name: Third-party jars not on Maven Central
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          (cd thirdparty && sha256sum -c SHA256SUMS)
+          for jar in thirdparty/*.jar; do
+            pom="${jar%.jar}.pom"
+            mvn $MVN_ARGS install:install-file -Dfile="$jar" -DpomFile="$pom"
+            g=$(sed -n 's#.*<groupId>\(.*\)</groupId>.*#\1#p' "$pom" | head -1)
+            a=$(sed -n 's#.*<artifactId>\(.*\)</artifactId>.*#\1#p' "$pom" | head -1)
+            v=$(sed -n 's#.*<version>\(.*\)</version>.*#\1#p' "$pom" | head -1)
+            if gh api "/orgs/${GITHUB_REPOSITORY_OWNER}/packages/maven/$g.$a/versions" --jq '.[].name' 2>/dev/null | grep -qx "$v"; then
+              echo "$g:$a:$v already published"
+            else
+              mvn $MVN_ARGS deploy:deploy-file -Dfile="$jar" -DpomFile="$pom" \
+                  -DrepositoryId=github -Durl="https://maven.pkg.github.com/${GITHUB_REPOSITORY}"
+            fi
+          done
+
+      - name: Endeavour libraries (JDK 8)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mvn $MVN_ARGS -f endeavour/pom.xml -DskipTests deploy -DaltDeploymentRepository="$DEPLOY_REPO"
+          # eds-messaging-core and eds-subscriber have org.endeavourhealth:eds (EDS/pom.xml) as their parent.
+          # The reactor finds it by relative path but does not deploy it, and the apps need it to read their poms.
+          mvn $MVN_ARGS -N -f endeavour/EDS/pom.xml deploy -DaltDeploymentRepository="$DEPLOY_REPO"
+
+      - name: JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          overwrite-settings: false
+
+      - name: Voror libraries (JDK 21, with tests)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: mvn $MVN_ARGS -f voror/pom.xml deploy -DaltDeploymentRepository="$DEPLOY_REPO"
+
+      - name: Casdoor valve bundle for $CATALINA_BASE/lib
+        run: |
+          set -euo pipefail
+          mvn $MVN_ARGS -f voror/casdoor-tomcat-valve/pom.xml dependency:copy-dependencies \
+              -DincludeScope=runtime -DoutputDirectory=target/tomcat-lib
+          cp voror/casdoor-tomcat-valve/target/casdoor-tomcat-valve-*.jar voror/casdoor-tomcat-valve/target/tomcat-lib/
+          mkdir -p dist
+          (cd voror/casdoor-tomcat-valve/target/tomcat-lib && zip -q -r "$GITHUB_WORKSPACE/dist/casdoor-tomcat-valve-tomcat-lib.zip" .)
+          (cd dist && sha256sum * > SHA256SUMS)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: valve-bundle
+          path: dist/
+
+      - name: GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --generate-notes --verify-tag
+          fi

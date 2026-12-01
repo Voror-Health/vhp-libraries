@@ -1,0 +1,3 @@
+org\voror\auth\casdoor\CasdoorPrincipal.class
+org\voror\auth\casdoor\CasdoorAuthenticatorValve.class
+org\voror\auth\casdoor\CasdoorHttpServletRequestWrapper.class

@@ -1,0 +1,3 @@
+DROP DATABASE IF EXISTS im_slave1;
+CREATE DATABASE im_slave1;
+USE im_slave1;

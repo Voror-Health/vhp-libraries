@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        Endeavour libraries used by the VHP apps. These are Java 8 code (they rely on the JAXB etc.
+        bundled with JDK 8), so this group is built with JDK 8 - separately from the root D:\VHP\pom.xml,
+        which builds the Java 21 Voror libraries and apps and picks these up from .m2:
+
+            set JAVA_HOME to JDK 8, then:   mvn -f endeavour\pom.xml -DskipTests install
+
+        Each folder is a git clone of the repo's vor-sync branch; only the modules actually used are listed.
+    -->
+    <groupId>org.voror</groupId>
+    <artifactId>vhp-endeavour-libraries</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <modules>
+        <module>discovery-versions</module>
+        <module>ConfigManager</module>
+        <module>Cache</module>
+        <module>Utility</module>
+        <module>Security</module>
+        <module>Fhir</module>
+        <module>EdsCore</module>
+        <module>InformationModel/models</module>
+        <module>InformationModel/client</module>
+        <module>Transforms</module>
+        <module>EDS/src/eds-subscriber</module>
+        <module>EDS/src/eds-messaging-core</module>
+    </modules>
+</project>
