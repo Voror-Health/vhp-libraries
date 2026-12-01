@@ -1,0 +1,251 @@
+<div class="module">
+    <div class="module-heading">
+        Publisher Errors {{getDateDiffSimpleFromNow(statusLastRefreshed)}}
+
+        <span *ngIf="transformErrorSummaries && filteredErrorSummaries">
+            (showing {{filteredErrorSummaries.length}} of {{transformErrorSummaries.length}})
+        </span>
+
+        <div class="pull-right">
+            <button class="btn btn-sm btn-default" (click)="clearFilters()" title="Clear Filters">Reset Filters</button>
+            <button class="btn btn-sm btn-default" (click)="checkAll()" title="Check All Services">Check All</button>
+            <button class="btn btn-sm btn-success" (click)="requeueChecked()" title="Re-queue Checked" [disabled]="busyPostingToExchange">Re-queue Checked ({{getCheckedCount()}} selected)</button>
+            <button class="btn btn-sm btn-success" (click)="refreshSummaries()" title="Refresh">Refresh </button>
+        </div>
+    </div>
+    <div class="module-body">
+
+        <div class="panel panel-primary">
+            <div class="panel-body">
+                <form class="form-horizontal" role="form">
+                    <div class="form-group">
+
+                        <!-- name and ID filtering -->
+                        <div class="col-sm-2">
+
+                            <label for="inputType" class="control-label">Name/ID</label>
+
+                            <div class="pull-right">
+                                <label for="serviceNameSearchIncludeTags" class="control-label">Match tags</label>
+                                <input type="checkbox" id="serviceNameSearchIncludeTags" [(ngModel)]="serviceService.serviceNameSearchIncludeTags" name="serviceNameSearchIncludeTags" (ngModelChange)="applyFiltering()">
+									<span *ngIf="serviceService.serviceNameSearchIncludeTags">
+										<select id="serviceNameSearchSpecificTag" [(ngModel)]="serviceService.serviceNameSearchSpecificTag" name="serviceNameSearchSpecificTag" (ngModelChange)="applyFiltering()">
+                                            <option value="">All Tags</option>
+                                            <option *ngFor="let tagName of serviceService.getTagNamesFromCache()" value="{{tagName}}">{{tagName}}</option>
+                                        </select>
+									</span>
+                            </div>
+
+                            <input type="text" class="form-control" id="inputType" placeholder="Regex" [(ngModel)]="serviceService.serviceNameFilter" name="serviceNameFilter" (ngModelChange)="applyFiltering()">
+
+                        </div>
+
+                        <!-- parent / CCG filtering -->
+                        <div class="col-sm-2">
+                            <label for="inputType2" class="control-label">Parent</label>
+
+                            <div class="pull-right">
+                                <label for="serviceCcgCodeFilterIsRegex" class="control-label">Regex</label>
+                                <input type="checkbox" id="serviceCcgCodeFilterIsRegex" [(ngModel)]="serviceService.serviceCcgCodeFilterIsRegex" name="serviceCcgCodeFilterIsRegex" (ngModelChange)="applyFiltering()">
+                            </div>
+
+                            <!-- if not searching regex, show the combo -->
+                            <select *ngIf="!serviceService.serviceCcgCodeFilterIsRegex" id="inputType2" class="form-control" [(ngModel)]="serviceService.serviceCcgCodeFilterStr" name="serviceCcgCodeFilter" (ngModelChange)="applyFiltering()">
+                                <option value=""></option>
+                                <option *ngFor="let ccgCode of serviceService.getCcgCodesFromCache()" value="{{ccgCode}}">{{ccgCode}} {{serviceService.getCcgName(ccgCode)}}</option>
+                            </select>
+
+                            <!-- if searching regex just show a text box -->
+                            <input *ngIf="serviceService.serviceCcgCodeFilterIsRegex" type="text" class="form-control" id="inputType2" placeholder="Regex" [(ngModel)]="serviceService.serviceCcgCodeFilterRegex" name="serviceCcgCodeFilter" (ngModelChange)="applyFiltering()">
+                        </div>
+
+                        <!-- publisher config filtering -->
+                        <div class="col-sm-2">
+                            <label for="inputType5" class="control-label">Publisher DB</label>
+                            <select id="inputType5" class="form-control" [(ngModel)]="serviceService.servicePublisherConfigFilter" name="servicePublisherConfigFilter" (ngModelChange)="applyFiltering()">
+                                <option value=""></option>
+                                <option *ngFor="let publisherConfigName of serviceService.getPublisherConfigNamesFromCache()" value="{{publisherConfigName}}">{{publisherConfigName}}</option>
+                                <option value="NoPublisher">No publisher set</option>
+                            </select>
+                        </div>
+
+                        <!-- last data date filtering -->
+                        <div class="col-sm-1">
+                            <label for="inputType4" class="control-label">Latest Cutoff</label>
+                            <select id="inputType4" class="form-control" [(ngModel)]="serviceService.serviceLastDataFilter" name="lastDataFilter" (ngModelChange)="applyFiltering()">
+                                <option value=""></option>
+                                <option value="1d">&le;1d</option>
+                                <option value="2d">&le;2d</option>
+                                <option value="1wk">&le;1wkd</option>
+                                <option value="2wk">&le;2wk</option>
+                                <option value="older">&gt;2wk</option>
+                            </select>
+                        </div>
+
+                        <div class="col-sm-1">
+                            <label for="servicePublisherModeFilter" class="control-label">Publisher Mode</label>
+                            <select id="servicePublisherModeFilter" class="form-control" [(ngModel)]="serviceService.servicePublisherModeFilter" name="servicePublisherModeFilter" (ngModelChange)="applyFiltering()">
+                                <option value=""></option>
+                                <option value="Publisher_Draft">Draft</option>
+                                <option value="Publisher_Normal">Normal</option>
+                                <option value="Publisher_Auto_Fail">Auto-fail</option>
+                                <option value="Publisher_Bulk">Bulk</option>
+                            </select>
+                        </div>
+
+                        <!-- this combo is here for consistency with the main Services list, but is disabled and only shows Error since this page is just for errors -->
+                        <div class="col-sm-1">
+                            <label for="inputType3" class="control-label">Status</label>
+                            <select id="inputType3" class="form-control" name="serviceStatusFilter" elected="Error" disabled>
+                                <option value="Error">Error</option>
+                            </select>
+                        </div>
+
+                        <div class="col-sm-2">
+                            <label for="sortFilter" class="control-label">Sorting</label>
+                            <select id="sortFilter" class="form-control" [(ngModel)]="serviceService.sortFilter" name="sortFilter" (ngModelChange)="applyFiltering()">
+                                <option value="NameAsc">Name</option>
+                                <option value="NameDesc">Name (D)</option>
+                                <option value="IDAsc">ID</option>
+                                <option value="IDDesc">ID (D)</option>
+                                <option value="ParentAsc">Parent</option>
+                                <option value="ParentDesc">Parent (D)</option>
+                                <option value="PublisherConfigAsc">Publisher DB</option>
+                                <option value="PublisherConfigDesc">Publisher DB (D)</option>
+                                <option value="LastDataAsc">Latest Cutoff</option>
+                                <option value="LastDataDesc">Latest Cutoff (D)</option>
+                                <option value="StatusAsc">Status</option>
+                                <option value="StatusDesc">Status (D)</option>
+                            </select>
+                        </div>
+
+                        <!-- check box options -->
+                        <div class="col-sm-1">
+
+                            <div>
+                                <label for="hideClosedFilter" class="control-label">Hide Closed</label>
+                                <input type="checkbox" id="hideClosedFilter" [(ngModel)]="serviceService.serviceHideClosedFilter" name="hideClosedFilter" (ngModelChange)="applyFiltering()">
+                            </div>
+
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-6">
+
+                    <div class="table">
+                        <table class="table table-striped table-condensed">
+
+
+                            <thead>
+                                <tr>
+                                    <th class="col-md-1"></th> <!-- checkbox col -->
+                                    <th class="col-md-3">Name</th>
+                                    <th class="col-md-1">ID</th>
+                                    <!--<th class="col-md-2">Publisher Config</th>-->
+                                    <th class="col-md-2">Tags</th>
+                                    <th class="col-md-3">System</th>
+                                    <th class="col-md-1">Exchanges in Error</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="hover-box show-child-on-hover" *ngFor="let summary of filteredErrorSummaries" (click)="selectSummary(summary);"
+                                    [ngClass]="{'selection': summary == selectedSummary}">
+
+                                    <td>
+                                        <input type="checkbox" id="checked" [(ngModel)]="summary.checked" name="checked">
+                                    </td>
+                                    <td>
+                                        <a (click)="edit(summary.service)">{{summary.service.name}}</a>
+                                    </td>
+                                    <td>{{summary.service.localIdentifier}}</td>
+                                    <!--<td>{{summary.service.publisherConfigName}}</td>-->
+                                    <td>
+                                        {{getTagStrPrefix(summary.service)}}
+                                        <span class="fa fa-info-circle fa-right-pad text-muted" ngbTooltip="{{getTagStr(summary.service)}}" *ngIf="getTagStr(summary.service).length > tagStrDisplayLimit"></span>
+                                    </td>
+                                    <td>{{summary.systemName}}</td>
+                                    <td>{{summary.countExchanges}}</td>
+                                    <!--<td>
+                                        <button type="button" class="btn btn-primary btn-xs child-to-show" (click)="rerunFirst(summary)">First</button>
+                                        <button type="button" class="btn btn-primary btn-xs child-to-show" (click)="rerunAll(summary)">All</button>
+                                    </td>-->
+                                </tr>
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="col-md-6" *ngIf="selectedSummary">
+
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">Errors for {{selectedSummary.service.name}} {{selectedSummary.service.localIdentifier}} {{selectedSummary.service.uuid}}
+                            <div class="pull-right">
+
+                                <button class="btn btn-xs btn-default" (click)="viewExchanges(selectedSummary.service)">
+                                    Exchanges
+                                </button>
+
+                                <button class="btn btn-xs btn-success" [disabled]="busyPostingToExchange" (click)="rerunAll(selectedSummary)" title="Re-queue">
+                                    Re-queue
+                                    <span class="fa fa-sm fa-refresh fa-refresh-animate" *ngIf="busyPostingToExchange"></span>
+                                </button>
+
+
+
+
+                            </div>
+                        </div>
+                        <div class="panel-body" style="overflow:hidden; height:100%;">
+
+                            <div *ngIf="selectedSummary.service.notes">
+                                {{selectedSummary.service.notes}}
+                            </div>
+
+                            <ngb-pagination [maxSize]="10" [boundaryLinks]="true" [collectionSize]="selectedSummary.countExchanges" [pageSize]="1" [(page)]="selectedExchangeIndex" (pageChange)="loadExchange()" name="pagination"></ngb-pagination>
+
+                            <div *ngIf="selectExchangeErrorDetail">
+                                <h4>Exchange {{selectExchangeErrorDetail.exchangeId}}</h4>
+                                <!--<div *ngIf="selectExchangeErrorDetail.numberBatchIdsCreated">
+                                    {{selectExchangeErrorDetail.numberBatchIdsCreated}} batch IDs created and saved, despite the error(s)
+                                </div>-->
+                                <div *ngIf="selectExchangeErrorDetail.resubmitted">
+                                    <b>Has been resubmitted, so should be in inbound queue</b>
+                                </div>
+
+                                <code *ngIf="selectExchangeErrorDetail.lines.length>0">
+                                    <div *ngFor="let line of selectExchangeErrorDetail.lines">
+                                        <div *ngIf="line.length > 0">
+                                            {{line}}
+                                        </div>
+
+                                        <div *ngIf="line.length == 0">
+                                            &nbsp;
+                                        </div>
+
+                                    </div>
+                                </code>
+
+                                <div *ngIf="selectExchangeErrorDetail.lines.length==0 && !selectExchangeErrorDetail.transformEnd">
+                                    <div>Previous errors not shown once the inbound transform has started</div>
+                                    <div>To view original errors, use the Services page</div>
+                                    <div>Transform started at {{formatYYYYMMDDHHMMSS(selectExchangeErrorDetail.transformStart)}}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+

@@ -1,0 +1,142 @@
+<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+    <xs:include schemaLocation="Common.xsd"/>
+    <xs:include schemaLocation="Pipeline.xsd"/>
+
+    <xs:complexType name="ForEachConfig">
+        <xs:complexContent>
+            <xs:extension base="ComponentConfig">
+                <xs:sequence>
+                    <xs:element name="Pipeline" type="Pipeline" minOccurs="1" maxOccurs="1"/>
+                </xs:sequence>
+                <xs:attribute name="Header" type="xs:string"/>
+                <xs:attribute name="InList" type="xs:string"/>
+                <xs:attribute name="InCsv" type="xs:string"/>
+            </xs:extension>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="OpenEnvelopeConfig">
+        <xs:complexContent>
+            <xs:extension base="ComponentConfig"/>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="LoadSenderConfigurationConfig">
+        <xs:complexContent>
+            <xs:extension base="ComponentConfig"/>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="ValidateSenderConfig">
+        <xs:complexContent>
+            <xs:extension base="ComponentConfig"/>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="ValidateMessageTypeConfig">
+        <xs:complexContent>
+            <xs:extension base="ComponentConfig"/>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="PostMessageToLogConfig">
+        <xs:complexContent>
+            <xs:extension base="ComponentConfig">
+                <xs:sequence>
+                    <xs:element name="EventType" type="xs:string" minOccurs="1" maxOccurs="1"/>
+                </xs:sequence>
+            </xs:extension>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="PostMessageToExchangeConfig">
+        <xs:complexContent>
+            <xs:extension base="ComponentConfig">
+                <xs:sequence>
+                    <xs:element name="Exchange" type="xs:string" minOccurs="1" maxOccurs="1"/>
+                    <xs:element name="RoutingHeader" type="xs:string" minOccurs="1" maxOccurs="unbounded"/>
+                    <xs:element name="MulticastHeader" type="xs:string" minOccurs="0" maxOccurs="1"/>
+                    <xs:element name="AddLastMessageFlag" type="xs:boolean" minOccurs="0" maxOccurs="1"/>
+                </xs:sequence>
+            </xs:extension>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="ReturnResponseAcknowledgementConfig">
+        <xs:complexContent>
+            <xs:extension base="ComponentConfig"/>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="MessageTransformInboundConfig">
+        <xs:complexContent>
+            <xs:extension base="ComponentConfig"/>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="MessageTransformOutboundConfig">
+        <xs:complexContent>
+            <xs:extension base="ComponentConfig"/>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="PostToEventStoreConfig">
+        <xs:complexContent>
+            <xs:extension base="ComponentConfig"/>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="DetermineRelevantProtocolIdsConfig">
+        <xs:complexContent>
+            <xs:extension base="ComponentConfig"/>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="RunDataDistributionProtocolsConfig">
+        <xs:complexContent>
+            <xs:extension base="ComponentConfig"/>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="PostToSubscriberWebServiceConfig">
+        <xs:complexContent>
+            <xs:extension base="ComponentConfig"/>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="EnvelopMessageConfig">
+        <xs:complexContent>
+            <xs:extension base="ComponentConfig"/>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="PostToRestConfig">
+        <xs:complexContent>
+            <xs:extension base="ComponentConfig">
+                <xs:sequence>
+                    <xs:element name="SendHeaders" type="xs:string" minOccurs="0" maxOccurs="1"/>
+                </xs:sequence>
+            </xs:extension>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="PGPDecryptConfig">
+        <xs:complexContent>
+            <xs:extension base="ComponentConfig"/>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="AuditLastMessageConfig">
+        <xs:complexContent>
+            <xs:extension base="ComponentConfig"/>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="CompleteMessageTransformInboundConfig">
+        <xs:complexContent>
+            <xs:extension base="ComponentConfig"/>
+        </xs:complexContent>
+    </xs:complexType>
+
+</xs:schema>
