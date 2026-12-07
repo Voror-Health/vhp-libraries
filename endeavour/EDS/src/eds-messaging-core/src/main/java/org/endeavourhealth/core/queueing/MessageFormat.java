@@ -28,6 +28,7 @@ public class MessageFormat {
     public static final String BHRUT_CSV = "BHRUTCSV";
     public static final String ACUTE_HL7V2 = "ACUTEHL7V2";
     public static final String IMPERIAL_CSV = "IMPERIALCSV";
+    public static final String MEDICUS_CSV = "MEDICUSCSV"; //VHP 2026-12-07: Medicus IM1 bulk data extract (initial transform)
 
     public static final String DUMMY_SENDER_SOFTWARE_FOR_BULK_DELETE = "BULK_DELETE_DATA";
 

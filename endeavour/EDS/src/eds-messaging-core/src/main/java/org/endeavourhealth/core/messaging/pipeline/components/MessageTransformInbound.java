@@ -36,6 +36,7 @@ import org.endeavourhealth.transform.hl7v2fhir.FhirTransformer;
 import org.endeavourhealth.transform.homertonhi.HomertonHiCsvToFhirTransformer;
 import org.endeavourhealth.transform.nems.NemsXmlToFhirTransformer;
 import org.endeavourhealth.transform.nwlextracts.NwlExtractsCsvToFhirTransformer;
+import org.endeavourhealth.transform.medicus.MedicusCsvToFhirTransformer;
 import org.endeavourhealth.transform.tpp.TppCsvToFhirTransformer;
 import org.endeavourhealth.transform.vision.VisionCsvToFhirTransformer;
 import org.hl7.fhir.instance.model.Resource;
@@ -144,6 +145,9 @@ public class MessageTransformInbound extends PipelineComponent {
 
 				} else if (software.equalsIgnoreCase(MessageFormat.TPP_CSV)) {
 					processTppCsvTransform(exchange, fhirResourceFiler, messageVersion);
+
+				} else if (software.equalsIgnoreCase(MessageFormat.MEDICUS_CSV)) {
+					processMedicusCsvTransform(exchange, fhirResourceFiler, messageVersion);
 
 				} else if (software.equalsIgnoreCase(MessageFormat.TPP_XML)) {
 					processTppXmlTransform(exchange, fhirResourceFiler, messageVersion);
@@ -320,6 +324,11 @@ public class MessageTransformInbound extends PipelineComponent {
 		String exchangeBody = exchange.getBody();
 
 		TppCsvToFhirTransformer.transform(exchangeBody, fhirResourceFiler, version);
+	}
+
+
+	private void processMedicusCsvTransform(Exchange exchange, FhirResourceFiler fhirResourceFiler, String version) throws Exception {
+		MedicusCsvToFhirTransformer.transform(exchange.getBody(), fhirResourceFiler, version);
 	}
 
 
